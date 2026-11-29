@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZARO - Discover Movies</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
+header{padding:22px;background:#151515;border-bottom:2px solid #d6a52b}
+.logo{font-size:32px;font-weight:bold;color:#e8b83e}
+header p{color:#aaa}
+main{padding:18px}
+input,select{width:100%;padding:14px;margin:8px 0;background:#202020;color:white;border:1px solid #555;border-radius:8px}
+h2{color:#e8b83e}
+.movies{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.movie{background:#191919;border-radius:10px;overflow:hidden;padding-bottom:12px}
+.poster{height:145px;background:linear-gradient(140deg,#30200b,#a16b15,#171717);display:flex;align-items:center;justify-content:center;font-size:42px}
+.movie h3,.movie p{margin:10px}
+button{background:#d5a52c;color:#111;border:0;padding:10px 13px;border-radius:6px;font-weight:bold;margin:4px;cursor:pointer}
+.movie button{margin-left:10px}
+footer{text-align:center;padding:25px;color:#888}
+#details{background:#202020;padding:15px;margin-top:15px;border-radius:10px;display:none}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">★ ZARO</div>
+<p>Discover. Explore. Enjoy.</p>
+</header>
+
+<main>
+<h2>Welcome to ZARO</h2>
+<p>Your movie discovery destination.</p>
+
+<input id="search" placeholder="Search movies..." oninput="render()">
+
+<select id="genre" onchange="render()">
+<option value="All">All Genres</option>
+<option>Action</option>
+<option>Adventure</option>
+<option>Comedy</option>
+<option>Animation</option>
+<option>Drama</option>
+</select>
+
+<h2>Popular Movies</h2>
+<div class="movies" id="movies"></div>
+
+<h2>Movie Details</h2>
+<div id="details"></div>
+
+<h2>My Favorites ❤️</h2>
+<div id="favorites"></div>
+</main>
+
+<footer>© 2026 ZARO. All rights reserved.</footer>
+
+<script>
+const films=[
+{title:"Inception",genre:"Action",year:2010,rating:"8.8"},
+{title:"Interstellar",genre:"Adventure",year:2014,rating:"8.7"},
+{title:"The Lion King",genre:"Animation",year:1994,rating:"8.5"},
+{title:"The Avengers",genre:"Action",year:2012,rating:"8.0"},
+{title:"Home Alone",genre:"Comedy",year:1990,rating:"7.7"},
+{title:"The Pursuit of Happyness",genre:"Drama",year:2006,rating:"8.0"},
+{title:"Toy Story",genre:"Animation",year:1995,rating:"8.3"},
+{title:"Jurassic Park",genre:"Adventure",year:1993,rating:"8.2"}
+];
+
+let saved=JSON.parse(localStorage.getItem("zaroFavorites")||"[]");
+
+function render(){
+let q=document.getElementById("search").value.toLowerCase();
+let g=document.getElementById("genre").value;
+let list=films.filter(f=>
+f.title.toLowerCase().includes(q)&&
+(g==="All"||f.genre===g)
+);
+document.getElementById("movies").innerHTML=list.map(f=>`
+<div class="movie">
+<div class="poster">🎬</div>
+<h3>${f.title}</h3>
+<p>${f.genre} • ${f.year}</p>
+<p>⭐ ${f.rating}/10</p>
+<button onclick="show('${f.title}')">Details</button>
+<button onclick="favorite('${f.title}')">♡</button>
+</div>`).join("")||"No movies found.";
+showFavorites();
+}
+
+function show(title){
+let f=films.find(x=>x.title===title);
+let d=document.getElementById("details");
+d.style.display="block";
+d.innerHTML=`<h3>${f.title}</h3>
+<p>Genre: ${f.genre}</p>
+<p>Release year: ${f.year}</p>
+<p>Rating: ⭐ ${f.rating}/10</p>`;
+}
+
+function favorite(title){
+if(saved.includes(title)){
+saved=saved.filter(x=>x!==title);
+}else{saved.push(title)}
+localStorage.setItem("zaroFavorites",JSON.stringify(saved));
+showFavorites();
+}
+
+function showFavorites(){
+document.getElementById("favorites").innerHTML=
+saved.map(x=>`<p>❤️ ${x}
+<button onclick="favorite('${x}')">Remove</button></p>`).join("")||"No favorites yet.";
+}
+render();
+</script>
+</body>
+</html>
