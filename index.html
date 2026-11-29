@@ -92,7 +92,7 @@ document.getElementById("movies").innerHTML=list.map(f=>`
 <div class="poster">🎬</div>
 <h3>${f.title}</h3>
 <p>${f.genre} • ${f.year}</p>
-<p>⭐ ${f.rating}/10</p>
+<p>⭐ ${f.rating}</p>
 <button onclick="show('${f.title}')">Details</button>
 <button onclick="favorite('${f.title}')">♡</button>
 </div>`).join("")||"No movies found.";
